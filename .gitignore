@@ -1,0 +1,34 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+
+# Editor / OS cruft
+.DS_Store
+*~
+.Rhistory
+
+# Personal lecture used only as a local compile test; references private
+# absolute paths and marks. Not part of the theme. Remove this line if you
+# do want it tracked.
+Lecture__SEM.tex
+Lecture__SEM.pdf
+
+# Keep: the .sty files, example_lecture.tex, README.md, LICENSE,
+# the example asset PDFs, and the committed example_lecture.pdf preview.
+
+# Working handoff notes (not part of the package)
+HANDOFF.md
+
+# Local lecture assets, used by the gitignored Lecture__SEM.tex but not
+# part of the distributed theme
+GuineaPigPathDiagram.pdf

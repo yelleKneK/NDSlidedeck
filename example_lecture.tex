@@ -1,0 +1,730 @@
+% ===========================================================================
+%  example_lecture.tex
+%  A tutorial / worked example presentation for the NDSlidedeck theme.
+%  Copy from it. The slides SHOW the code that produced them, so the
+%  rendered PDF doubles as a quick reference.
+%
+%  Compile:  pdflatex; bibtex; pdflatex; pdflatex   (bibtex builds the APA
+%            reference list; the extra passes settle the outline, slide
+%            numbers, and end-zone stripes). Every image ships in this
+%            folder, so it compiles anywhere, Overleaf included.
+% ===========================================================================
+
+\documentclass{beamer}
+
+% [psychometric] also loads the PsychometricDiagrams companion (path/SEM
+% diagram styles), needed only for the diagram near the end.
+\usetheme[psychometric]{NDSlidedeck}
+
+% APA citation style. apacite is loaded in the document (not the theme), so
+% the theme stays citation-agnostic; cite with \cite / \citeA / \shortcite
+% and list the sources with \bibliography (see the References frame).
+\usepackage{apacite}
+
+\author{Your Name}
+\title{Example Presentation:\\Demonstrating the NDSlidedeck Theme}
+\institute{Your Department \\ Your University}
+
+% Two or more authors from different institutions: mark each author with
+% \inst{} and separate them with \and; number the matching institutes the
+% same way. They appear, numbered, under the author line.
+%   \author{Ken Kelley\inst{1} \and Jane Coauthor\inst{2}}
+%   \institute{\inst{1}Department of Psychology, University of Notre Dame \and
+%              \inst{2}Department of Statistics, Other University}
+
+% A listing style for showing LaTeX source on a slide (each listing is
+% indented by one space; gobble=1 removes it in the output).
+\lstdefinestyle{LaTeXsrc}{language={[LaTeX]TeX}, keywordstyle={},
+                          stringstyle={}, commentstyle={},
+                          basicstyle=\ttfamily\scriptsize, gobble=1}
+
+% A fragile frame whose listing SHOWS a literal \end{frame} needs beamer's
+% environment= mechanism: inside demoframe, beamer scans for
+% \end{demoframe} as the end of the frame, so the \end{frame} line inside
+% the listing is just text. Any frame options pass through.
+\newenvironment{demoframe}[1][]%
+  {\begin{frame}[fragile, environment=demoframe, #1]}%
+  {\end{frame}}
+
+% ---------------------------------------------------------------------------
+% CHANGING THE BLUE-AND-GOLD SCHEME. Redefine any of these after \usetheme:
+%   \definecolor{NDPrimary}{HTML}{8C1515}  % chrome: titles, header, stripes
+%   \definecolor{NDAccent}{HTML}{B6B1A9}   % gold end of the chrome gradients
+%   \colorlet{NDBlockAccent}{white}        % what the block titles fade INTO
+% NDBlockAccent is separate from NDAccent, so you can restyle the chrome
+% while the blocks keep their look. NDText is the body-text color.
+% ---------------------------------------------------------------------------
+
+% Title-page images: a university mark (left) and a lab/school mark (right).
+% The bundled files are generic PLACEHOLDERS; replace with your own (see the
+% README for size/format guidance). This theme ships colors, never a logo.
+\NDUniversityLogo[width=3.1cm]{example-logo-university.pdf}
+\NDLabLogo[width=3.1cm]{example-logo-lab.pdf}
+
+% Closing-slide links (all optional; set only what you want).
+\NDsetwebpage{https://your.website.edu}
+\NDsetlab{https://your.lab.edu}
+\NDsetgithub{yourhandle}
+\NDsetqr{https://example.edu}
+\NDsetqrcaption{Slides and materials}
+
+
+\begin{document}
+
+% The title page (\NDTitlePage) and a two-column table of contents
+% (\NDTOCFrame). \NDClosingFrame ends the deck.
+\NDTitlePage
+\NDTOCFrame
+
+
+% ===========================================================================
+\section{Getting Started}
+% ===========================================================================
+
+% Where the theme files come from and go. The simple way works everywhere,
+% including Overleaf; the permanent install is on the next slide.
+\frame
+{
+\frametitle{Getting the Theme}
+Two files matter: \code{beamerthemeNDSlidedeck.sty} and, only for path/SEM
+diagrams, \code{PsychometricDiagrams.sty}. 
+\Weblink{https://github.com/yelleKneK/NDSlidedeck}{github.com/yelleKneK/NDSlidedeck}
+\medskip
+\textbf{The simple way (Mac, PC, or Overleaf).} Put the \code{.sty} files in
+the same folder as your \code{.tex} file. That is all. For a permanent,
+every-document install, see the next slide.
+}
+
+\begin{frame}[fragile]
+\frametitle{Installing}
+Copy the \code{.sty} files into your personal texmf folder:
+\begin{lstlisting}[style=Routput]
+Mac:      ~/Library/texmf/tex/latex/NDSlidedeck/
+Windows:  C:\Users\<you>\texmf\tex\latex\NDSlidedeck\
+Linux:    ~/texmf/tex/latex/NDSlidedeck/
+\end{lstlisting}
+On a Mac or Linux this folder does not exist until you create it (the
+installer never makes it). In Terminal:
+\begin{lstlisting}[style=Routput]
+mkdir -p ~/Library/texmf/tex/latex/NDSlidedeck
+\end{lstlisting}
+\NDtightlists
+\small
+\begin{itemize}
+\item Mac: TeXShop needs no setup: MacTeX searches this folder
+      automatically. Avoid \code{/usr/local/texlive} (the distribution
+      itself; upgrades replace it).
+\item Windows: MiKTeX: register the folder in MiKTeX Console
+      (Settings, Directories, Add), then refresh the database (Tasks).
+      TeX Live: nothing more.
+\item Linux: TeX Live searches \code{\textasciitilde/texmf}
+      automatically.
+\end{itemize}
+\code{kpsewhich beamerthemeNDSlidedeck.sty} prints the file's path when it
+worked.
+\end{frame}
+
+
+% ===========================================================================
+\section{About the Stripes}
+% ===========================================================================
+
+% The Weblinks box below doubles as an example of its own use: it cites the
+% sources for the stripe facts.
+\frame
+{
+\frametitle{The End-Zone Stripes}
+The diagonal bands on the title and closing slides echo the stripes painted
+in the Notre Dame Stadium end zones.
+\begin{itemize}
+\item There are nine stripes in each end zone, totaling 18.
+\item They are each set at an angle of 42 degrees, all pointing toward Notre
+      Dame's iconic Golden Dome.
+\item The 18 and the 42 together give 1842, the year the University was founded.
+\end{itemize}
+Turn them off with the \code{nostripes} option:
+\code{\textbackslash usetheme[nostripes]\{NDSlidedeck\}}.
+\begin{Weblinks}
+\wlink{https://en.wikipedia.org/wiki/End_zone}{End zone (Wikipedia)}
+\wlink{https://www.onefootdown.com/2011/8/8/2285378/notre-dames-traditional-end-zone-others-around-the-country}{Notre Dame's traditional end zone (One Foot Down)}
+\end{Weblinks}
+}
+
+
+% ===========================================================================
+\section{Header Styles}
+% ===========================================================================
+% The strip across the top has four styles: mini (default), warsaw, none,
+% and blank. Set the deck-wide default in the preamble with, for example,
+% \ndheader{warsaw}. Change ONE slide with the frame option
+% [ndheader=<style>], demonstrated on the slides that follow; the option
+% lasts exactly one frame, so the next slide is back to the default.
+
+\subsection{The Four Styles}
+
+\begin{frame}[fragile]
+\frametitle{Header: mini (the default)}
+A thin gold-to-blue strip shows the current section at the left, mirroring
+the blue-to-gold frame title below it. To use a different style for the
+whole deck, put one line in the preamble:
+\begin{lstlisting}[style=LaTeXsrc]
+ \ndheader{warsaw}   % or mini, none, blank
+\end{lstlisting}
+\medskip
+To change a single slide, use the \code{ndheader} frame option instead, as
+the next three slides do.
+\end{frame}
+
+\begin{demoframe}[ndheader=warsaw]
+\frametitle{Header: warsaw}
+Beamer's original two-band mini table of contents, for this slide only.
+Typed as:
+\begin{lstlisting}[style=LaTeXsrc]
+ \begin{frame}[ndheader=warsaw]
+ \frametitle{Header: warsaw}
+ ...
+ \end{frame}
+\end{lstlisting}
+\medskip
+The option lasts exactly one frame; the next slide returns to the default.
+\end{demoframe}
+
+\begin{demoframe}[ndheader=none]
+\frametitle{Header: none}
+The top strip is removed; the frame title and footer remain. Typed as:
+\begin{lstlisting}[style=LaTeXsrc]
+ \begin{frame}[ndheader=none]
+ \frametitle{Header: none}
+ ...
+ \end{frame}
+\end{lstlisting}
+\end{demoframe}
+
+\begin{demoframe}[ndheader=blank]
+\begin{center}
+\vfill
+{\large A blank slide.}\\[1ex]
+No header strip, no footer, no title bar: a full-bleed slide for a figure
+or a section break. Typed as:
+\end{center}
+\begin{lstlisting}[style=LaTeXsrc]
+ \begin{frame}[ndheader=blank]
+ ...
+ \end{frame}
+\end{lstlisting}
+\vfill
+\end{demoframe}
+
+\begin{frame}[ndheader=none]
+\begin{center}
+\vfill
+{\large A slide with no frame title.}\\[1ex]
+Just leave out \code{\textbackslash frametitle}: the header strip and footer
+still appear, only the title bar is gone. (This slide also uses
+\code{[ndheader=none]}, so the strip is off too.)
+\vfill
+\end{center}
+\end{frame}
+
+
+% ===========================================================================
+\section{Overlays}
+% ===========================================================================
+% Reveal a slide's content in stages. An overlay specification like [<+->]
+% on a list steps through its items; \pause stops anywhere until the next
+% click. A frame with overlays produces one PDF page per step.
+
+\begin{frame}[fragile]
+\frametitle{Revealing Content Step by Step}
+Put an overlay specification on a list to reveal its items one click at a
+time, or drop in \code{\textbackslash pause} to stop anywhere:
+\begin{itemize}[<+->]
+\item First point, on the first click.
+\item Second point, on the next.
+\item Third point, last.
+\end{itemize}
+\pause
+\alert{Everything is now shown.} Typed as:
+\begin{lstlisting}[style=LaTeXsrc]
+ \begin{itemize}[<+->]
+ \item First point, on the first click.
+ \item Second point, on the next.
+ \item Third point, last.
+ \end{itemize}
+ \pause
+ \alert{Everything is now shown.}
+\end{lstlisting}
+\end{frame}
+
+
+% ===========================================================================
+\section{The Blocks}
+% ===========================================================================
+% Every environment works two ways and gives the same block:
+%   \begin{Definition}{Term}{Body}\end{Definition}   or   \Definition{Term}{Body}
+% Each block type has its own NDPalette color. The slides below use each one
+% in context and show the code exactly as typed.
+
+\subsection{Definitions}
+\frame
+{
+\frametitle{Defining Psychometric Reliability}
+In classical test theory an observed score decomposes as $X = \tau + \epsilon$,
+with true score $\tau$ and error $\epsilon$ \cite{kelley2016}.
+\Definition{Psychometric Reliability}{The proportion of observed-score
+variance that is true-score variance,
+\[
+\rho_{XX'} = \frac{\sigma^2_{\tau}}{\sigma^2_{X}}
+           = \frac{\sigma^2_{\tau}}{\sigma^2_{\tau} + \sigma^2_{\epsilon}},
+\]
+because $\sigma^2_{X} = \sigma^2_{\tau} + \sigma^2_{\epsilon}$ when errors and
+true scores are uncorrelated.}
+A reliability near one signals little measurement error.
+}
+
+\subsection{Theorems and Proofs}
+\frame
+{
+\frametitle{A Theorem from the Literature}
+Accuracy in parameter estimation plans a sample size for a target confidence
+interval width, but the width depends on unknowns. A sequential rule samples
+until the interval is narrow enough.
+\Theorem{Sequential CI for a Correlation}{If $\mathrm{E}[U_{in}^2]<\infty$, the stopping rule gives a $100(1-\alpha)\%$ interval for $\rho$ whose coverage tends to $1-\alpha$ as the target width $\omega\to 0$, with realized width at most $\omega$.}
+\par\hfill{\footnotesize \cite{kelley2018}}
+}
+
+\frame
+{
+\frametitle{The Variance of the Sample Mean}
+This result underlies the standard error.
+\Theorem{Variance of the Sample Mean}{If $X_1,\ldots,X_n$ are independent with common variance $\sigma^2$, then $\sigma^2_{\bar{X}} = \sigma^2/n$.}
+\Proof{}{%
+\begin{align*}
+\mathrm{Var}(\bar{X})
+  &= \mathrm{Var}\Big(\tfrac{1}{n}\textstyle\sum_{i=1}^{n} X_i\Big)
+       && \text{definition of } \bar{X}\\
+  &= \tfrac{1}{n^2}\,\mathrm{Var}\Big(\textstyle\sum_{i=1}^{n} X_i\Big)
+       && \text{constants come out squared}\\
+  &= \tfrac{1}{n^2}\textstyle\sum_{i=1}^{n}\mathrm{Var}(X_i)
+       && \text{independence: covariances vanish}\\
+  &= \tfrac{1}{n^2}\, n\sigma^2 = \tfrac{\sigma^2}{n}.
+       && \text{common variance \quad $\blacksquare$}
+\end{align*}}
+}
+
+\begin{frame}[fragile]
+\frametitle{What You Type for a Multiline Proof}
+The proof block on the previous slide holds an \code{align*} environment, so
+each step gets its own line with a short justification at the right:
+\begin{lstlisting}[style=LaTeXsrc]
+ \Proof{}{%
+ \begin{align*}
+ \mathrm{Var}(\bar{X})
+   &= \mathrm{Var}\Big(\tfrac{1}{n}\textstyle\sum_{i=1}^{n} X_i\Big)
+        && \text{definition of } \bar{X}\\
+   &= \tfrac{1}{n^2}\,\mathrm{Var}\Big(\textstyle\sum_{i=1}^{n} X_i\Big)
+        && \text{constants come out squared}\\
+   &= \tfrac{1}{n^2}\textstyle\sum_{i=1}^{n}\mathrm{Var}(X_i)
+        && \text{independence: covariances vanish}\\
+   &= \tfrac{1}{n^2}\, n\sigma^2 = \tfrac{\sigma^2}{n}.
+        && \text{common variance \quad $\blacksquare$}
+ \end{align*}}
+\end{lstlisting}
+\end{frame}
+
+\subsection{Examples}
+\begin{frame}[fragile]
+\frametitle{Effect Size, Computed}
+An effect size expresses a group difference on a standardized scale, here
+with real numbers from DMAR's \code{pygmalion} data.
+\Example{The Pygmalion Effect}{Students labeled ``bloomers'' ($n_1 = 64$) gained $12.39$ IQ points on average; control students ($n_2 = 246$) gained $8.66$, with pooled $\hat{s} = 13.70$ \cite{rosenthal1968}. So $d = (12.39 - 8.66)/13.70 = 0.27$: about a quarter of a standard deviation more growth.}
+Typed as:
+\begin{lstlisting}[style=LaTeXsrc]
+ \Example{The Pygmalion Effect}{Students labeled
+ ``bloomers'' ($n_1 = 64$) gained $12.39$ IQ points on
+ average; ... $d = (12.39 - 8.66)/13.70 = 0.27$: ...}
+\end{lstlisting}
+\end{frame}
+
+\subsection{Facts and Derivations}
+\begin{frame}[fragile]
+\frametitle{Combining Variances}
+When two groups are compared, the two sampling errors combine.
+\Fact{Variance of a Difference}{$\sigma^2_{u-v} = \sigma^2_u + \sigma^2_v - 2\rho_{uv}\,\sigma_u\sigma_v$; under independence the covariance term drops and the variances add.}
+Typed as:
+\begin{lstlisting}[style=LaTeXsrc]
+ \Fact{Variance of a Difference}{$\sigma^2_{u-v} =
+ \sigma^2_u + \sigma^2_v - 2\rho_{uv}\,\sigma_u\sigma_v$;
+ under independence the covariance term drops and the
+ variances add.}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Deriving the Standard Error of a Mean Difference}
+Each argument of \code{\textbackslash Derivation} is one step. Write the
+steps as sentences; then no implication arrow is needed between lines.
+\Derivation{Standard Error of $\bar{x}_1-\bar{x}_2$}{Variances of independent sample means add:\\ \hspace*{1.2em}$\sigma^2_{\bar{x}_1-\bar{x}_2} = \sigma^2_1/n_1 + \sigma^2_2/n_2$.}{Taking the square root gives the standard error:\\ \hspace*{1.2em}$\sigma_{\bar{x}_1-\bar{x}_2} = \sqrt{\sigma^2_1/n_1 + \sigma^2_2/n_2}$.}
+Typed as:
+\begin{lstlisting}[style=LaTeXsrc]
+ \Derivation{Standard Error of $\bar{x}_1-\bar{x}_2$}
+ {Variances of independent sample means add:\\
+  \hspace*{1.2em}$\sigma^2_{\bar{x}_1-\bar{x}_2}
+    = \sigma^2_1/n_1 + \sigma^2_2/n_2$.}
+ {Taking the square root gives the standard error:\\
+  \hspace*{1.2em}$\sigma_{\bar{x}_1-\bar{x}_2}
+    = \sqrt{\sigma^2_1/n_1 + \sigma^2_2/n_2}$.}
+\end{lstlisting}
+\end{frame}
+
+\subsection{Warnings}
+\begin{frame}[fragile]
+\frametitle{Causal Claims}
+Structural equation modeling estimates directed paths, which tempts causal
+language. The first argument is a bold lead-in; the second explains it.
+\Warning{Caution with cross-sectional data.}{A fitted path model cannot establish causation without time precedence, an established association, and nonspuriousness. Fit is not proof of a mechanism.}
+Typed as:
+\begin{lstlisting}[style=LaTeXsrc]
+ \Warning{Caution with cross-sectional data.}{A fitted
+ path model cannot establish causation without time
+ precedence, an established association, and
+ nonspuriousness. Fit is not proof of a mechanism.}
+\end{lstlisting}
+\end{frame}
+
+\subsection{Quotes and Links}
+\begin{frame}[fragile]
+\frametitle{On Models}
+\nocite{box1987}%
+\begin{Quote}{All models are wrong, but some are useful.}{George E. P. Box}{Empirical Model-Building and Response Surfaces (Box \& Draper, 1987)}
+\end{Quote}
+
+Typed as:
+\begin{lstlisting}[style=LaTeXsrc]
+ \begin{Quote}{All models are wrong, but some are
+ useful.}{George E. P. Box}{Empirical Model-Building
+ and Response Surfaces (Box \& Draper, 1987)}
+ \end{Quote}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Web Links}
+A single link, and a set of links, each in its own block:
+\Weblink{https://CRAN.R-project.org/package=NDPalette}{NDPalette on CRAN}
+\begin{Weblinks}
+\wlink{https://cran.r-project.org}{The Comprehensive R Archive Network}
+\wlink{https://www.r-project.org}{The R Project for Statistical Computing}
+\end{Weblinks}
+Typed as:
+\begin{lstlisting}[style=LaTeXsrc]
+ \Weblink{https://CRAN.R-project.org/package=NDPalette}
+         {NDPalette on CRAN}
+ \begin{Weblinks}
+ \wlink{https://cran.r-project.org}{The Comprehensive ...}
+ \wlink{https://www.r-project.org}{The R Project ...}
+ \end{Weblinks}
+\end{lstlisting}
+\end{frame}
+
+
+% ===========================================================================
+\section{Figures}
+% ===========================================================================
+
+\begin{frame}[fragile]
+\frametitle{Including a Figure}
+\begin{center}
+{\itshape The standard normal distribution.}\\[0.4em]
+\includegraphics[width=0.7\linewidth]{example-figure-normal.pdf}
+\end{center}
+Copy the image into the project folder, then:
+\begin{lstlisting}[style=LaTeXsrc]
+ \includegraphics[width=0.7\linewidth]{example-figure-normal.pdf}
+\end{lstlisting}
+\end{frame}
+
+% A figure exported from R, beside text via the columns environment.
+\frame
+{
+\frametitle{Figures Beside Text}
+\begin{columns}[T]
+  \begin{column}{0.46\textwidth}
+    \begin{itemize}
+    \item Top: the Title I Gap: standardized mean differences ($d$, with
+          95\% CIs) on three achievement outcomes in
+          \code{prime\_time\_achievement} \shortcite{lapsley2002}.
+    \item Bottom: mean IQ gain by group in \code{pygmalion}.
+    \item Both use NDPalette scales, matching the slides.
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.5\textwidth}
+    \includegraphics[width=\linewidth]{example-figure-R.pdf}\\[0.5em]
+    \includegraphics[width=\linewidth]{example-figure-R3.pdf}
+  \end{column}
+\end{columns}
+}
+
+
+% ===========================================================================
+\section{Code on a Slide}
+% ===========================================================================
+% Two ways to show code: \code for a name or short snippet in a sentence,
+% and a lstlisting block (or \lstinline) for anything with special
+% characters, which need no escaping.
+
+\begin{frame}[fragile]
+\frametitle{Inline Code: \code{\textbackslash code}}
+Use \code{\textbackslash code\{...\}} for a function, package, option, or
+short snippet inside a sentence. It is inline monospace, named for its
+meaning rather than its font, so all inline code can be restyled in one
+place. This slide's text was typed as:
+\begin{lstlisting}[style=LaTeXsrc]
+ The option \code{[squarebullets]} switches the bullets.
+\end{lstlisting}
+and prints: the option \code{[squarebullets]} switches the bullets.
+\medskip
+
+For a snippet with many special characters ($\_$, \textbackslash, \{ \},
+\#), \code{\textbackslash code} would need each one escaped. Use
+\code{\textbackslash lstinline} instead (from \code{listings}, already
+loaded), which needs no escaping:
+\begin{lstlisting}[style=LaTeXsrc]
+ \lstinline|df$x_1 <- resid[2] \ hat|
+\end{lstlisting}
+prints: \lstinline|df$x_1 <- resid[2] \ hat|. For several lines, use a
+\code{lstlisting} block, as on the slides that follow.
+\end{frame}
+
+
+% ===========================================================================
+\section{R Code and Output}
+% ===========================================================================
+
+% Slides with a verbatim listing must be [fragile].
+\begin{frame}[fragile]
+\frametitle{The NDPalette Package}
+The colors of these slides come from the NDPalette package (on CRAN): the
+University's main colors, its secondary and tertiary colors, and several
+retired colors that remain useful for data display. Slides and figures
+share one palette.
+\begin{lstlisting}
+library(NDPalette)
+show_palette(nd_palette())   # the swatches below
+\end{lstlisting}
+\begin{center}
+\includegraphics[width=0.88\linewidth]{example-figure-swatch.pdf}
+\end{center}
+{\footnotesize \code{nd\_color("navy")} returns one color;
+\code{scale\_color\_nd()} and \code{scale\_fill\_nd()} drop the palette into
+\code{ggplot2}; \code{nd\_palettes} includes a color-vision-deficiency-safe
+variant, \code{"nd\_cvd"}.}
+\end{frame}
+
+% The R code that drew the density figure, using NDPalette, and the figure.
+\begin{frame}[fragile]
+\frametitle{Using the Palette in a Plot}
+\begin{lstlisting}
+library(ggplot2); library(DMAR); library(NDPalette)
+
+ggplot(prime_time_achievement,
+       aes(geread, fill = factor(chapter1))) +
+  geom_density(alpha = 0.45) +
+  scale_fill_nd() +
+  labs(x = "Reading (grade-equivalent)", fill = NULL)
+\end{lstlisting}
+\end{frame}
+
+\frame
+{
+\frametitle{The Plot That Code Draws}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{example-figure-R2.pdf}
+\end{center}
+\begin{center}
+\footnotesize Reading achievement by Chapter 1 (Title I) status in
+\code{prime\_time\_achievement}, filled with \code{scale\_fill\_nd()}.
+\end{center}
+}
+
+\frame
+{
+\frametitle{The DMAR Package}
+DMAR (Design, Measurement, and Analysis in R) bundles nearly 300 functions
+and seven benchmark data sets:
+\begin{itemize}
+\item Confidence intervals for effect sizes: \code{ci\_smd()}, \code{ci\_cc()},
+      \code{ci\_R2()}, \code{ci\_eta\_squared()}, \code{ci\_rmsea()}, and many
+      more.
+\item Bayesian $t$ tests, ANOVA and ANCOVA contrasts, and reliability and
+      factor-analysis tools.
+\item Benchmark data: \code{pygmalion} \cite{rosenthal1968},
+      \code{prime\_time\_achievement} \shortcite{lapsley2002},
+      \code{holzinger\_swineford}, and others.
+\end{itemize}
+}
+
+% DMAR: code, then the real output it prints.
+\begin{frame}[fragile]
+\frametitle{A DMAR Example: Input}
+\begin{lstlisting}
+library(DMAR)
+# Pygmalion (Rosenthal & Jacobson, 1968): did students
+# whose teachers expected growth gain more IQ points?
+aggregate(iq_gain ~ treatment, pygmalion, mean)
+
+# Standardized mean difference, bloomer vs. control:
+ci_smd(smd = 0.272, n_1 = 64, n_2 = 246)
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{A DMAR Example: Output}
+\begin{lstlisting}[style=Routput]
+  treatment   iq_gain
+1   Control  8.662602
+2   Bloomer 12.390625
+
+ term        value
+ lower_limit -0.00408
+ smd          0.272
+ upper_limit  0.548
+
+Confidence level: 95%
+\end{lstlisting}
+\medskip
+\begin{itemize}
+\item \code{ci\_smd()} returns a tidy result: the standardized mean
+      difference and its confidence limits.
+\item The interval barely covers zero: suggestive, not decisive.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Another DMAR Example: A Correlation}
+\begin{lstlisting}
+# Reading and vocabulary in prime_time_achievement:
+with(prime_time_achievement,
+     cor(geread, gevocab, use = "complete.obs"))
+ci_cc(r = 0.537, n = 10898)
+\end{lstlisting}
+\begin{lstlisting}[style=Routput]
+[1] 0.5370799
+
+ term        value
+ lower_limit 0.524
+ est_cor     0.537
+ upper_limit 0.55
+
+Confidence level: 95%
+\end{lstlisting}
+\end{frame}
+
+
+% ===========================================================================
+\section{Mathematics and Diagrams}
+% ===========================================================================
+
+\frame
+{
+\frametitle{Mathematics}
+\begin{itemize}
+\item The sample mean, an estimator of $\mu$:
+      $\displaystyle \bar{X} = \frac{1}{n}\sum_{i=1}^{n} X_i.$
+\item Upright bold Greek via \code{upgreek} and \code{bm}:
+\[\bm{\upeta}_i = \bm{\upalpha}_{\eta} + \bm{\mathrm{B}}\bm{\upeta}_i + \bm{\Upgamma}\bm{\upxi}_i + \bm{\upzeta}_i.\]
+\item Emphasis with \code{\textbackslash alert} (\alert{bright blue}), or the
+      companions \code{\textbackslash alertgold} (\alertgold{gold}),
+      \code{\textbackslash alertgreen} (\alertgreen{green}), and
+      \code{\textbackslash alertmaroon} (\alertmaroon{maroon}); all print
+      bold, so the emphasis survives grayscale printing.
+\item In use: the standard error \alert{decreases at a rate of
+      $1/\sqrt{n}$}, so quadrupling $n$ only \alertgold{halves} it, and
+      no sample size \alertmaroon{removes bias}.
+\end{itemize}
+}
+
+% Needs the [psychometric] option. Each measured variable carries an error
+% (delta on the x side, epsilon on the y side, per LISREL notation), and
+% each error carries its own variance: the double-headed loops below.
+\frame
+{
+\frametitle{A Structural Equation Model with Errors}
+\begin{center}
+\begin{tikzpicture}[psy, scale=0.95, transform shape]
+  \node[latent] (xi) at (0,2.4) {$\upxi$};
+  \node[latent] (eta) at (4.6,2.4) {$\upeta$};
+  \node[manifest] (x1) at (-1.4,0) {$x_1$};
+  \node[manifest] (x2) at (0,0) {$x_2$};
+  \node[manifest] (x3) at (1.4,0) {$x_3$};
+  \node[manifest] (y1) at (3.2,0) {$y_1$};
+  \node[manifest] (y2) at (4.6,0) {$y_2$};
+  \node[manifest] (y3) at (6.0,0) {$y_3$};
+  \foreach \n/\e in {x1/\delta_1, x2/\delta_2, x3/\delta_3,
+                     y1/\varepsilon_1, y2/\varepsilon_2, y3/\varepsilon_3}{
+    \node[error, below=0.42cm of \n, scale=0.75] (err\n) {$\e$};
+    \draw[->] (err\n) -- (\n);}
+  % Error variances: a double-headed loop under each error term.
+  \foreach \n in {x1,x2,x3,y1,y2,y3}{
+    \path (err\n) edge[variance_below, out=-70, in=-110,
+                       distance=0.5cm] (err\n);}
+  \path[->] (xi) edge (x1.north) edge (x2.north) edge (x3.north);
+  \path[->] (eta) edge (y1.north) edge (y2.north) edge (y3.north);
+  \path[->] (xi) edge node[above] {$\gamma$} (eta);
+  % Variances are double-headed; the style supplies <->, so no -> here.
+  \path (xi) edge[variance_above] node[above] {$\upphi$} (xi);
+  \path (eta) edge[variance_above] node[above] {$\uppsi$} (eta);
+\end{tikzpicture}
+\end{center}
+{\footnotesize The loops under $\delta_1,\ldots,\delta_3$ and
+$\varepsilon_1,\ldots,\varepsilon_3$ are the error variances
+($\theta_{\delta}$, $\theta_{\varepsilon}$ in LISREL notation).}
+}
+
+\frame[plain]
+{
+\frametitle{}
+\nocite{einstein1921}%
+\begin{Quote}{So far as the laws of mathematics refer to reality, they are not certain. And so far as they are certain, they do not refer to reality.}{Einstein}{Geometrie und Erfahrung, lecture to the Prussian Academy of Sciences (1921)}
+\end{Quote}
+}
+
+
+% ===========================================================================
+\section{References}
+% ===========================================================================
+
+% The list is built by bibtex from references.bib in APA style (apacite).
+% scriptsize keeps the six entries on one slide; add [allowframebreaks] to
+% the frame if a longer list needs to spill onto a second slide.
+\frame
+{
+\frametitle{References}
+\scriptsize
+% Tighten the list so the six APA entries sit on one slide. The theme
+% otherwise spreads list items to fill the slide; \NDtightlists undoes that.
+\NDtightlists
+\setbeamertemplate{bibliography item}{}
+\linespread{0.9}\selectfont
+% apacite adds the bibliography to the table of contents, which shows up as
+% a stray "References" line (with a page number) in the outline. This
+% \section already gives a clean outline entry, so drop the bib's. Local to
+% this frame group.
+\renewcommand{\addcontentsline}[3]{}%
+\bibliographystyle{apacite}
+\bibliography{references}
+}
+
+
+% ===========================================================================
+\section{Closing}
+% ===========================================================================
+
+% Points people to where they find you and the materials, instead of a
+% "Thank you". Shows whatever links were set (webpage, lab, github), the QR,
+% and an optional caption. The closing slide carries the end-zone stripes
+% and keeps the header strip.
+\NDClosingFrame
+
+
+\end{document}

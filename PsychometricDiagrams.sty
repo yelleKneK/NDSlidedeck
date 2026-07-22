@@ -1,0 +1,187 @@
+% PsychometricDiagrams.sty
+% ============================================================================
+%
+%  Psychometric Diagrams: an opinionated TikZ style set for path analysis,
+%  structural equation modeling, and factor-analytic diagrams.
+%
+%  This is a personal, opinionated collection of TikZ styles for drawing the
+%  diagrams that come up in psychometrics and quantitative methods: latent
+%  and measured (manifest) variables, error and true-score nodes, directed
+%  paths, and variance loops, plus a few generic flowchart shapes. It is the
+%  companion to the NDSlidedeck theme for Beamer, but it has nothing to do
+%  with Notre Dame and does not require the theme or any color scheme: the
+%  styles are color-agnostic (they draw in a softened black) and work in any
+%  Beamer or standard LaTeX document. Improve and reuse it on its own.
+%
+%  Developer: Ken Kelley (kkelley@nd.edu), University of Notre Dame.
+%             Suggested updates are requested: please email kkelley@nd.edu
+%             with improvements, corrections, or ideas.
+%  License:   MIT
+%
+% ============================================================================
+%
+%  USAGE
+%  -----
+%    Load it directly (works with or without the ND Theme, and in plain
+%    LaTeX, not only Beamer):
+%
+%      \usepackage{PsychometricDiagrams}
+%
+%    Or, when using the NDSlidedeck theme for Beamer, through the theme
+%    option:
+%
+%      \usetheme[psychometric]{NDSlidedeck}
+%
+%  OPTIONS
+%  -------
+%    everypicture   Apply the ``psy'' picture defaults (stealth arrows,
+%                   thick lines, softened black) to every tikzpicture in
+%                   the document. Off by default; without it, opt in per
+%                   picture with \begin{tikzpicture}[psy].
+%
+%  STYLES
+%  ------
+%    Picture defaults:  psy   (alias: nd)
+%    Flowcharts:        decision, block, block1, line
+%    SEM path diagrams: latent, manifest, error, true,
+%                       variance_above, variance_above_dotted,
+%                       variance_below, variance_below_dotted,
+%                       variance_left,  variance_left_dotted,
+%                       variance_right, variance_right_dotted,
+%                       covariance_above, covariance_above_dotted,
+%                       covariance_below, covariance_below_dotted
+%
+%  EXAMPLE (SEM path diagram)
+%  --------------------------
+%    \begin{tikzpicture}[psy]
+%      \node[latent]   (eta) at (0,2) {$\eta$};
+%      \node[manifest] (y1)  at (0,0) {$y_1$};
+%      \path[->] (eta) edge (y1.north);
+%      \path (eta) edge[variance_above] node[above] {$\psi$} (eta);
+%    \end{tikzpicture}
+%
+%  COLORS
+%  ------
+%    The styles are color-agnostic. For convenience, two Notre Dame colors
+%    (NDBlue, NDMetallicGold) are PROVIDED (only if not already defined) so a
+%    diagram can optionally pick them up; nothing here requires them, and you
+%    may color nodes with any color you like.
+%
+% ============================================================================
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{PsychometricDiagrams}[2026/07/21 v1.0.0 Opinionated TikZ styles for path/SEM diagrams]
+
+
+% ============================================================================
+% OPTIONS
+% ============================================================================
+
+\newif\if@psy@everypicture   \@psy@everypicturefalse
+
+\DeclareOption{everypicture}{\@psy@everypicturetrue}
+\DeclareOption*{\PackageWarning{PsychometricDiagrams}{Unknown option `\CurrentOption'}}
+\ProcessOptions\relax
+
+
+% ============================================================================
+% TIKZ AND LIBRARIES
+% ============================================================================
+
+\RequirePackage{tikz}
+\usetikzlibrary{shapes, arrows, arrows.meta, shadows, shadings,
+                decorations.pathreplacing, positioning, calc}
+
+
+% ============================================================================
+% OPTIONAL CONVENIENCE COLORS (not required by any style)
+% ============================================================================
+% Provided, not defined over, so this package defers to whatever is already
+% loaded (for example the ND Theme). The values come from the NDPalette R
+% package; the block between the markers is written by
+% tools/generate_colors.R. Do not edit it by hand.
+
+% === BEGIN GENERATED COLORS (do not edit; see tools/generate_colors.R) ===
+% Generated from NDPalette 1.0.0 by tools/generate_colors.R.
+\providecolor{NDBlue}{HTML}{0C2340}           % ND Blue (primary)
+\providecolor{NDMetallicGold}{HTML}{AE9142}   % ND Metallic Gold (primary)
+% === END GENERATED COLORS ===
+
+
+% ============================================================================
+% PICTURE DEFAULTS
+% ============================================================================
+% Stealth arrow tips, thick lines, softened black. Opt in per picture with
+% \begin{tikzpicture}[psy], or package-wide with the ``everypicture'' option.
+% ``nd'' is a shorter alias for the same style.
+
+\tikzset{psy/.style={>=stealth, thick, black!80}}
+\tikzset{nd/.style={psy}}
+
+\if@psy@everypicture
+  \tikzset{every picture/.append style={psy}}
+\fi
+
+
+% ============================================================================
+% FLOWCHART STYLES
+% ============================================================================
+
+\tikzset{
+  decision/.style = {diamond, aspect=2, draw, fill=white!20,
+                     text width=4cm, text centered,
+                     minimum width=11cm, minimum height=5cm},
+  block/.style    = {rectangle, draw, fill=white!20,
+                     text width=7cm, text centered, rounded corners,
+                     minimum width=1cm, minimum height=3cm},
+  block1/.style   = {ellipse, draw, fill=white!20,
+                     text width=5cm, text centered,
+                     minimum width=1cm, minimum height=2cm},
+  line/.style     = {draw, -{Latex}}
+}
+
+
+% ============================================================================
+% SEM PATH-DIAGRAM STYLES
+% ============================================================================
+% Circles for latent variables and errors, rectangles for manifest
+% (measured) variables, and looped edges for variances. The dotted
+% variance variants are for fixed or constrained parameters.
+
+\tikzset{
+  latent/.style   = {shape=circle, draw=black!80, minimum height=1.45cm},
+  manifest/.style = {shape=rectangle, draw=black!80,
+                     minimum height=1cm, minimum width=1cm},
+  error/.style    = {shape=circle, draw=black!80, minimum height=1cm},
+  true/.style     = {shape=circle, draw=black!80, minimum height=1cm}
+}
+
+% Variances and covariances are double-headed arrows, so every style below
+% carries <-> (with the stealth tips of the psy picture style). Use the
+% style alone: \path (x) edge[variance_above] node{...} (x); no extra ->.
+\tikzset{
+  variance_above/.style        = {<->, loop above, out=60,   in=120,  distance=1cm},
+  variance_above_dotted/.style = {<->, loop above, out=60,   in=120,  distance=1cm,
+                                  densely dotted},
+  variance_below/.style        = {<->, loop below, out=-60,  in=-120, distance=1cm},
+  variance_below_dotted/.style = {<->, loop below, out=-60,  in=-120, distance=1cm,
+                                  densely dotted},
+  variance_left/.style         = {<->, loop below, out=210,  in=150,  distance=1cm},
+  variance_left_dotted/.style  = {<->, loop below, out=210,  in=150,  distance=1cm,
+                                  densely dotted},
+  variance_right/.style        = {<->, loop below, out=30,   in=330,  distance=1cm},
+  variance_right_dotted/.style = {<->, loop below, out=30,   in=330,  distance=1cm,
+                                  densely dotted}
+}
+
+% Covariance loops: wider double-headed arcs between two variables.
+\tikzset{
+  covariance_above/.style        = {<->, loop above, out=30,  in=150},
+  covariance_above_dotted/.style = {<->, loop above, out=30,  in=150,
+                                    densely dotted},
+  covariance_below/.style        = {<->, loop below, out=-30, in=-150},
+  covariance_below_dotted/.style = {<->, loop below, out=-30, in=-150,
+                                    densely dotted}
+}
+
+\endinput

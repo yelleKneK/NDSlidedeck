@@ -1,0 +1,881 @@
+% beamerthemeNDSlidedeck.sty
+% ============================================================================
+%
+%  NDSlidedeck: A Clean, Customizable Notre Dame Theme for Beamer
+%
+%  Defaults follow the University of Notre Dame visual identity. The color
+%  values are the same hexadecimal values used by the NDPalette R package
+%  (https://CRAN.R-project.org/package=NDPalette): the theme's palette is
+%  generated from NDPalette, so slides, figures, and R graphics share one
+%  set of colors. All colors, logos, and options can be overridden for use
+%  at any institution.
+%
+%  This is an independent project and is not affiliated with or endorsed by
+%  the University of Notre Dame. The theme ships brand COLORS only; it does
+%  not bundle any Notre Dame logo or wordmark. Supply your own marks (see
+%  \NDUniversityLogo / \NDLabLogo) and observe your institution's branding
+%  and trademark policies.
+%
+%  The companion package PsychometricDiagrams.sty (opinionated TikZ styles
+%  for path/SEM diagrams) is separate, standalone, and NOT Notre Dame
+%  specific.
+%
+%  Developer: Ken Kelley (kkelley@nd.edu), University of Notre Dame.
+%             Suggested updates are requested: please email kkelley@nd.edu
+%             with improvements, corrections, or ideas.
+%  License:   MIT
+%
+% ============================================================================
+%
+%  USAGE
+%  -----
+%    \documentclass{beamer}
+%    \usetheme{NDSlidedeck}
+%
+%    \author{Your Name}
+%    \title{Your Title}
+%    \institute{Your Course or Institution}
+%
+%    % Optional: title-page images (either or both).
+%    \NDUniversityLogo{path/to/university_mark.png}
+%    \NDLabLogo{path/to/lab_or_school_logo.jpg}
+%
+%    \begin{document}
+%    \NDTitlePage
+%    \NDTOCFrame          % optional table-of-contents frame
+%    % your slides
+%    \NDClosingFrame      % best-practice closing slide (not "Thank you")
+%    \end{document}
+%
+%  OPTIONS
+%  -------
+%    psychometric    Load the PsychometricDiagrams companion (opinionated
+%                    TikZ styles for path/SEM diagrams). Alias: tikz.
+%    everypicture    With psychometric: apply the companion's picture
+%                    defaults to every tikzpicture.
+%    solidblocks     Solid block titles instead of the fade into NDBlockAccent.
+%    nostripes       Turn off the end-zone stripe bands on title/closing.
+%    nospreaditems   Disable automatic vertical fill between list items.
+%    nopagenumbers   Remove page numbers from the footer.
+%
+%    The top strip has four styles: mini (default), warsaw, none, blank.
+%    Set the deck default with \ndheader{<style>} in the preamble; change
+%    one slide with the frame option [ndheader=<style>]. For a
+%    conference deck, \NDsetvenue{SMEP, October 2026} puts the venue in the
+%    footer with the frame count at the right. \NDClosingFrame builds a
+%    closing slide from \NDsetwebpage / \NDsetlab / \NDsetgithub / \NDsetqr.
+%
+%  CUSTOMIZATION
+%  -------------
+%    Five semantic colors drive the theme; the two chrome colors cover
+%    most rebrands. Redefine them after loading:
+%
+%      \usetheme{NDSlidedeck}
+%      \definecolor{NDPrimary}{HTML}{8C1515}   % e.g., another school's red
+%      \definecolor{NDAccent}{HTML}{B6B1A9}    % e.g., its accent
+%
+%    Block titles fade into NDBlockAccent (separate from NDAccent, so the
+%    chrome and the blocks can be rebranded independently), and the body
+%    background is NDBlockBody. NDText is the body-text color. See the
+%    SEMANTIC COLORS block below and the README for the full picture.
+%
+%  DIAGRAMS (PsychometricDiagrams companion)
+%  -----------------------------------------
+%    Opinionated TikZ styles for path/SEM diagrams live in the standalone
+%    companion PsychometricDiagrams.sty (not Notre Dame specific). Load it
+%    with the theme option
+%
+%      \usetheme[psychometric]{NDSlidedeck}
+%
+%    or directly (also outside this theme) with
+%
+%      \usepackage{PsychometricDiagrams}
+%
+%    Note: the core already loads TikZ (via tcolorbox, used for the blocks),
+%    so \begin{tikzpicture} works once the theme is loaded; the companion
+%    only adds the path/SEM diagram STYLES.
+%
+% ============================================================================
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeNDSlidedeck}[2026/07/21 v1.0.0 NDSlidedeck: a Notre Dame theme for Beamer]
+
+\@ifclassloaded{beamer}{}{%
+  \PackageError{beamerthemeNDSlidedeck}%
+    {This theme requires the beamer class}%
+    {Use \string\documentclass{beamer} and \string\usetheme{NDSlidedeck}.}}
+
+
+% ============================================================================
+% OPTIONS
+% ============================================================================
+
+\newif\if@ndtheme@spreaditems   \@ndtheme@spreaditemstrue
+\newif\if@ndtheme@pagenumbers   \@ndtheme@pagenumberstrue
+\newif\if@ndtheme@psychometric  \@ndtheme@psychometricfalse
+\newif\if@ndtheme@blockfade     \@ndtheme@blockfadetrue
+\newif\if@ndtheme@stripes       \@ndtheme@stripestrue
+\newif\if@ndtheme@squarebullets \@ndtheme@squarebulletsfalse% false = triangles
+
+\DeclareOption{nostripes}{\@ndtheme@stripesfalse}
+\DeclareOption{nospreaditems}{\@ndtheme@spreaditemsfalse}
+\DeclareOption{nopagenumbers}{\@ndtheme@pagenumbersfalse}
+\DeclareOption{solidblocks}{\@ndtheme@blockfadefalse}% block titles do not fade
+\DeclareOption{squarebullets}{\@ndtheme@squarebulletstrue}% navy squares
+\DeclareOption{trianglebullets}{\@ndtheme@squarebulletsfalse}% navy triangles (default)
+\DeclareOption{psychometric}{\@ndtheme@psychometrictrue}
+\DeclareOption{tikz}{\@ndtheme@psychometrictrue}% backward-compatible alias
+\DeclareOption{everypicture}{% forward to the diagrams companion
+  \PassOptionsToPackage{everypicture}{PsychometricDiagrams}}
+\DeclareOption*{\PackageWarning{beamerthemeNDSlidedeck}{Unknown option `\CurrentOption'}}
+\ProcessOptions\relax
+
+
+% ============================================================================
+% REQUIRED PACKAGES
+% ============================================================================
+% beamer itself already loads amsmath, graphicx, hyperref, and xcolor.
+% tcolorbox provides the gradient block titles (and pulls in TikZ, so
+% \begin{tikzpicture} works once the theme is loaded). The opinionated
+% path/SEM diagram STYLES remain optional (PsychometricDiagrams companion).
+
+\RequirePackage[T1]{fontenc}% T1 encoding (pairs with lmodern for full vector glyphs)
+\RequirePackage{lmodern}%     vector Latin Modern fonts (T1-complete)
+\RequirePackage{amssymb}
+\RequirePackage{array}
+\RequirePackage{fixmath}
+\RequirePackage{multicol}
+\RequirePackage{multirow}
+\RequirePackage[none]{hyphenat}
+\RequirePackage[Symbol]{upgreek}
+\RequirePackage{bm}
+\RequirePackage{booktabs}
+\RequirePackage{verbatim}%  comment environment (used across the lecture corpus)
+\RequirePackage{ragged2e}%  ragged-right body text (no hyphenation is loaded,
+%                           so justified text would leave large word gaps)
+\RequirePackage{textcomp}% straight quotes in listings (upquote)
+\RequirePackage{listings}
+\RequirePackage[most]{tcolorbox}% gradient block titles (loads TikZ)
+\RequirePackage{qrcode}%          QR codes on the closing frame
+\usetikzlibrary{calc}%            interpolation for the stripe motif
+
+\if@ndtheme@psychometric
+  \RequirePackage{PsychometricDiagrams}
+\fi
+
+
+\mode<presentation>
+
+
+% ============================================================================
+% BEAMER THEME BASE
+% ============================================================================
+
+\usetheme{Warsaw}
+
+% Capture Warsaw's two-band mini table-of-contents headline before we
+% override it, so \ndheader{warsaw} can restore it (see HEADER MODES below).
+% (@ is already a letter inside a .sty file, so no \makeatletter is needed.)
+\let\ndtheme@warsawheadline\beamer@@tmpl@headline
+
+
+% ============================================================================
+% COLOR PALETTE
+% ============================================================================
+% The NDPalette R package is the single source of truth for these values.
+% The block between the BEGIN and END markers is written by
+%   Rscript tools/generate_colors.R
+% (run from the repository root), which reads NDPalette's nd_colors table,
+% so LaTeX and R output cannot drift apart. Do not edit the block by hand.
+
+% === BEGIN GENERATED COLORS (do not edit; see tools/generate_colors.R) ===
+% Generated from NDPalette 1.0.0 by tools/generate_colors.R.
+
+% --- University primary colors ---
+\definecolor{NDBlue}{HTML}{0C2340}            % ND Blue (primary)
+\definecolor{NDMetallicGold}{HTML}{AE9142}    % ND Metallic Gold (primary)
+
+% --- University secondary colors ---
+\definecolor{NDMediumBlue}{HTML}{143865}      % Medium Blue (secondary)
+\definecolor{NDBrightBlue}{HTML}{1C4F8F}      % Bright Blue (secondary)
+\definecolor{NDDarkGold}{HTML}{8C7535}        % Dark Gold (secondary)
+\definecolor{NDBrightGold}{HTML}{D39F10}      % Bright Gold (secondary)
+\definecolor{NDGreen}{HTML}{0A843D}           % Green (secondary)
+\definecolor{NDLightGreen}{HTML}{B3DAC5}      % Light Green (secondary)
+\definecolor{NDDarkSkyBlue}{HTML}{C1CDDD}     % Dark Sky Blue (secondary)
+
+% --- University near-white tints (backgrounds and fills, not data colors) ---
+\definecolor{NDWarmWhite}{HTML}{EFE9D9}       % Warm White (tint)
+\definecolor{NDLightWarmWhite}{HTML}{F8F4EC}  % Light Warm White (tint)
+\definecolor{NDMediumSkyBlue}{HTML}{E1E8F2}   % Medium Sky Blue (tint)
+\definecolor{NDLightSkyBlue}{HTML}{EDF2F9}    % Light Sky Blue (tint)
+
+% --- Former Notre Dame brand colors (no longer in the current brand guide) ---
+\definecolor{NDTeal}{HTML}{36DEB8}            % Teal (former)
+\definecolor{NDMaroon}{HTML}{4C1C2A}          % Maroon (former)
+\definecolor{NDPurple}{HTML}{342551}          % Purple (former)
+\definecolor{NDLightOlive}{HTML}{A8A600}      % Light Olive (former)
+\definecolor{NDDarkOlive}{HTML}{456300}       % Dark Olive (former)
+\definecolor{NDPaleYellow}{HTML}{E3E361}      % Pale Yellow (former)
+\definecolor{NDBlack}{HTML}{1E1A13}           % Black (former)
+% === END GENERATED COLORS ===
+
+% --- Utility colors (not Notre Dame brand colors) ---
+\definecolor{NDWarningRed}{HTML}{CC0000}      % Utility red (the Warning block itself uses NDMaroon)
+\definecolor{NDGray}{HTML}{A9ACB5}            % Neutral gray
+
+% ----------------------------------------------------------------------------
+% SEMANTIC COLORS. These four drive the look; redefine any of them after
+% \usetheme to rebrand (see the CUSTOMIZATION notes in the header):
+%
+%   NDPrimary      the main dark color: frame titles, header strip, section
+%                  heads, structure, the blue end of every gradient.
+%   NDAccent       the accent: the gold end of the frame-title and header
+%                  gradients, the stripe motif.
+%   NDBlockAccent  the color the block titles fade INTO. Defaults to white,
+%                  and is separate on purpose: change NDPrimary/NDAccent to
+%                  recolor the chrome while the blocks (Definition, etc.) keep
+%                  their own look, or change this too to move them in step.
+%   NDText         body-text color, separate from NDPrimary so a rebrand does
+%                  not tint the prose.
+% ----------------------------------------------------------------------------
+\colorlet{NDPrimary}{NDBlue}
+\colorlet{NDAccent}{NDMetallicGold}
+\colorlet{NDBlockAccent}{white}
+\colorlet{NDText}{NDBlue}
+
+% Block-body background; change with \colorlet{NDBlockBody}{<color>}.
+\colorlet{NDBlockBody}{NDLightWarmWhite}
+
+
+% ============================================================================
+% BEAMER COLOR ASSIGNMENTS
+% ============================================================================
+
+% --- Main text ---
+\setbeamercolor{normal text}{fg=NDText}
+% \alert defaults to bold bright blue (color alone is subtle against the
+% navy body text; bold carries the emphasis even in grayscale printouts).
+% Companion emphasis commands print bold in other NDPalette colors:
+% \alertgold, \alertgreen, and \alertmaroon.
+\setbeamercolor{alerted text}{fg=NDBrightBlue}
+\setbeamerfont{alerted text}{series=\bfseries}
+\newcommand{\alertgold}[1]{\textbf{\textcolor{NDDarkGold}{#1}}}
+\newcommand{\alertgreen}[1]{\textbf{\textcolor{NDGreen}{#1}}}
+\newcommand{\alertmaroon}[1]{\textbf{\textcolor{NDMaroon}{#1}}}
+
+% --- Structure color for everything not set explicitly (description
+% labels, buttons, bibliography, beamer defaults) ---
+\setbeamercolor{structure}{fg=NDPrimary}
+
+% --- Native beamer blocks (\begin{block}, theorem, etc.) match the
+% custom environments ---
+\setbeamercolor{block title}{fg=white, bg=NDPrimary}
+\setbeamercolor{block body}{fg=NDText, bg=NDBlockBody}
+
+% --- Title page ---
+\setbeamercolor{title}{fg=NDPrimary, bg=NDAccent}
+
+% --- Header bar ---
+\setbeamercolor{section in head/foot}{fg=NDPrimary, bg=NDAccent}
+\setbeamercolor{subsection in head/foot}{fg=NDAccent, bg=NDPrimary}
+
+% --- Frame title: Metallic Gold on ND Blue, over a blue-to-gold gradient ---
+% The text uses NDAccent, the same gold the gradient fades into, rather than
+% the brighter NDBrightGold. The shading is declared as depending on
+% NDPrimary and NDAccent, so it updates if either color is redefined.
+\setbeamercolor*{frametitle}{fg=NDAccent}
+
+% The shading holds NDPrimary for the first 60 percent of the width, so a
+% long frame title never runs onto a light-gold background it cannot be
+% read against; the blue-to-gold blend happens over the right 40 percent.
+\pgfdeclarehorizontalshading[NDPrimary,NDAccent]{beamer@frametitleshade}{\paperheight}{%
+  color(0pt)=(NDPrimary);
+  color(0.6\paperwidth)=(NDPrimary);
+  color(\paperwidth)=(NDAccent)}
+
+% --- Itemize and enumerate: flat, modern markers ---
+% First level: a navy triangle by default, or a filled navy square with
+% the [squarebullets] option. Second level: a navy en-dash. Third level: a
+% small gold square outline. No beamer balls or 3-D discs. Enumerated lists
+% use a flat navy disc with a white number.
+\setbeamercolor{itemize item}{fg=NDPrimary}
+\setbeamercolor{itemize subitem}{fg=NDPrimary}
+\setbeamercolor{itemize subsubitem}{fg=NDAccent}
+
+\if@ndtheme@squarebullets
+  \setbeamertemplate{itemize item}{%
+    \raisebox{0.1ex}{\usebeamercolor[fg]{itemize item}\rule{0.9ex}{0.9ex}}}
+\else
+  \setbeamertemplate{itemize item}[triangle]
+\fi
+\setbeamertemplate{itemize subitem}{%
+  \usebeamercolor[fg]{itemize subitem}\textbf{\textendash}}
+\setbeamertemplate{itemize subsubitem}{%
+  \raisebox{0.15ex}{\scriptsize\usebeamercolor[fg]{itemize subsubitem}$\square$}}
+
+\setbeamertemplate{enumerate items}[circle]
+\setbeamercolor{item projected}{fg=white, bg=NDPrimary}
+
+% --- Table of contents: flat typographic entries ---
+% Replaces Warsaw's shaded three-dimensional balls, which clash with the
+% flat gradient styling and can collide with the entry text at small
+% sizes. Section numbers are bold Dark Gold, titles are the normal text
+% color, and long titles wrap with a hanging indent.
+\setbeamertemplate{section in toc}{%
+  \vskip0.5em
+  \leavevmode
+  \hangindent1.6em\hangafter1
+  {\color{NDDarkGold!80!black}\bfseries\inserttocsectionnumber.}\hspace{0.55em}%
+  \inserttocsection\par}
+
+\setbeamertemplate{subsection in toc}{%
+  \vskip0.2em
+  \leavevmode
+  \hangindent3.1em\hangafter1
+  \hspace{1.6em}%
+  {\color{NDDarkGold!80!black}\inserttocsectionnumber.\inserttocsubsectionnumber}%
+  \hspace{0.5em}\inserttocsubsection\par}
+
+% --- Title page: flat rounded title box (no drop shadow) ---
+% Warsaw's rounded inner theme puts a drop shadow under the title box;
+% remove it to match the flat blocks.
+\setbeamertemplate{title page}[default][colsep=-4bp, rounded=true, shadow=false]
+
+% --- Proof (the built-in beamer proof environment) ---
+\setbeamercolor{proof}{fg=black, bg=NDBlockBody}
+
+% --- Flat blocks (rounded, no drop shadow) for any native beamer block ---
+% The custom environments below use tcolorbox instead, but this keeps a
+% plain \begin{block} consistent with them.
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+
+% ============================================================================
+% CODE LISTING DEFAULTS
+% ============================================================================
+% R is the default language, with light syntax coloring from the ND
+% palette. ``upquote = true'' keeps straight quotes straight, so code such
+% as  model <- 'eta =~ y1 + y2'  prints exactly as typed (without it,
+% the left quote prints as a curly right quote).
+
+\lstset{
+  language         = R,
+  upquote          = true,
+  basicstyle       = \ttfamily\small,
+  keywordstyle     = \color{NDBrightBlue},
+  stringstyle      = \color{NDGreen},
+  commentstyle     = \color{NDDarkGold},
+  showstringspaces = false,
+  backgroundcolor  = \color{NDBlockBody},
+  frame            = single,
+  framerule        = 0pt,
+  xleftmargin      = 2pt,
+  xrightmargin     = 2pt,
+  columns          = fullflexible,
+  keepspaces       = true,
+  aboveskip        = 4pt,
+  belowskip        = 4pt
+}
+
+% Style for R output (no syntax coloring, smaller type so a model summary
+% fits on one slide):
+%   \begin{lstlisting}[style=Routput] ... \end{lstlisting}
+\lstdefinestyle{Routput}{
+  language     = {},
+  basicstyle   = \ttfamily\scriptsize,
+  keywordstyle = {},
+  stringstyle  = {},
+  commentstyle = {}
+}
+
+
+% ============================================================================
+% HEADER MODES
+% ============================================================================
+% Four styles for the strip across the top of each slide.
+%
+%   mini     (default) a thin blue-to-gold gradient strip with the current
+%            section name at the left. The gradient echoes the frame title.
+%   warsaw   beamer's original two-band mini table of contents.
+%   none     no strip (just the frame-title bar below it).
+%   blank    no strip and no footer, for a full-bleed slide.
+%
+% Set the document default with \ndheader{<style>} in the preamble:
+%
+%   \ndheader{warsaw}              % the whole deck uses the classic bands
+%
+% Change a SINGLE slide with the ndheader frame option (the same mechanism
+% as beamer's own [plain] option):
+%
+%   \begin{frame}[ndheader=none] ... \end{frame}
+%   \frame[ndheader=blank]{ ... }
+%
+% The frame option is required for per-slide use; an \ndheader call INSIDE
+% the frame body cannot work, because beamer typesets the body into a box
+% before the page (and its headline) is assembled, so the change would be
+% lost before the headline is drawn.
+%
+% Implementation note. Beamer processes frame options at the document
+% level, not inside a group that ends with the frame (its own [plain] flag
+% is reset at the start of every frame for exactly this reason). So the
+% headline and footline templates are installed ONCE, as dispatchers that
+% choose the style at typesetting time, and the ndheader frame key records
+% the requested style together with the value of beamer's per-frame
+% counter (advanced at the start of every frame, before the options are
+% read). The dispatchers honor the request only while that counter is
+% unchanged, so the override expires by itself when the next frame begins;
+% nothing needs to be restored.
+
+\newlength{\ndtheme@headht}\setlength{\ndtheme@headht}{2.9ex}
+
+% The deck-wide default style, and the one-frame override (style + the
+% frame stamp that keeps it alive for exactly one frame).
+\newcommand{\ndtheme@defaultmode}{mini}
+\newcommand{\ndtheme@override@mode}{mini}
+\newcommand{\ndtheme@override@frame}{-1}
+
+% The style in effect for the current frame. Fully expandable, so it works
+% both inside \csname and under \edef.
+\newcommand{\ndtheme@mode}{%
+  \ifnum\ndtheme@override@frame=\beamer@zoomframecount
+    \ndtheme@override@mode\else\ndtheme@defaultmode\fi}
+
+% --- The four headline renderings ---
+% mini: a single TikZ bar, so it abuts the frame title cleanly (no gap, no
+% clipped title tops). Its gradient runs gold to blue, the mirror of the
+% blue-to-gold frame title below it, and the section name sits at the left
+% on the gold end (in navy, for contrast).
+\newcommand{\ndtheme@render@mini}{%
+  \nointerlineskip
+  \begin{tikzpicture}
+    \shade[left color=NDAccent, right color=NDPrimary]
+      (0,0) rectangle (\paperwidth,-\ndtheme@headht);
+    \node[anchor=west, inner sep=0, text=NDPrimary,
+          font=\scriptsize\bfseries]
+      at (0.4cm,-0.5\ndtheme@headht) {\insertsectionhead};
+  \end{tikzpicture}}
+% warsaw: replay Warsaw's two-band headline, captured above.
+\newcommand{\ndtheme@render@warsaw}{\ndtheme@warsawheadline}
+\newcommand{\ndtheme@render@none}{}
+\newcommand{\ndtheme@render@blank}{}
+
+% The headline dispatcher; installed once, never reassigned.
+\setbeamertemplate{headline}{%
+  \csname ndtheme@render@\ndtheme@mode\endcsname}
+
+% Deck-wide switch: \ndheader{<style>} in the preamble (or between frames).
+\newcommand{\ndheader}[1]{%
+  \ifcsname ndtheme@render@#1\endcsname
+    \gdef\ndtheme@defaultmode{#1}%
+  \else
+    \PackageError{beamerthemeNDSlidedeck}%
+      {Unknown header style `#1'}%
+      {Use mini, warsaw, none, or blank.}%
+  \fi}
+
+% Per-slide switch, as a beamer frame option:
+%   \begin{frame}[ndheader=none] ...   or   \frame[ndheader=blank]{ ... }
+\define@key{beamerframe}{ndheader}{%
+  \ifcsname ndtheme@render@#1\endcsname
+    \gdef\ndtheme@override@mode{#1}%
+    \xdef\ndtheme@override@frame{\the\beamer@zoomframecount}%
+  \else
+    \PackageError{beamerthemeNDSlidedeck}%
+      {Unknown header style `#1'}%
+      {Use ndheader=mini, warsaw, none, or blank.}%
+  \fi}
+
+\setbeamertemplate{navigation symbols}{}
+
+
+% ============================================================================
+% FOOTER
+% ============================================================================
+% The footline is a dispatcher too, so ndheader=blank suppresses it for
+% one slide. \ndtheme@footcontent holds the actual footer: beamer's own
+% [page number] footline by default (captured below the same way the
+% Warsaw headline is captured), nothing under nopagenumbers, or the venue
+% line from \NDsetvenue.
+
+\setbeamertemplate{footline}[page number]
+\let\ndtheme@foot@pagenumber\beamer@@tmpl@footline
+
+\if@ndtheme@pagenumbers
+  \newcommand{\ndtheme@footcontent}{\ndtheme@foot@pagenumber}
+\else
+  \newcommand{\ndtheme@footcontent}{}
+\fi
+
+% The footline dispatcher; installed once, never reassigned.
+\setbeamertemplate{footline}{%
+  \edef\ndtheme@modenow{\ndtheme@mode}%
+  \def\ndtheme@blankname{blank}%
+  \ifx\ndtheme@modenow\ndtheme@blankname\else\ndtheme@footcontent\fi}
+
+% Conference footline. \NDsetvenue{SMEP, October 2026} replaces the bare
+% page number with the venue at the left and the frame count at the right,
+% the convention across Ken's conference decks. Respects nopagenumbers.
+\newcommand{\nd@venue}{}
+\newcommand{\NDsetvenue}[1]{%
+  \renewcommand{\nd@venue}{#1}%
+  \renewcommand{\ndtheme@footcontent}{%
+    \hbox to \paperwidth{%
+      \hspace*{1em}%
+      {\usebeamercolor[fg]{normal text}\scriptsize\nd@venue}%
+      \hfil
+      \if@ndtheme@pagenumbers
+        {\usebeamercolor[fg]{normal text}\scriptsize
+         \insertframenumber\,/\,\inserttotalframenumber}%
+      \fi
+      \hspace*{1em}}%
+    \vskip3pt}}
+
+
+% ============================================================================
+% NOTRE DAME STRIPE MOTIF
+% ============================================================================
+% Nine diagonal stripes, matching the nine painted in each end zone at Notre
+% Dame Stadium (all angled at 42 degrees toward the Golden Dome). The 18
+% stripes (nine per band) and the 42-degree angle together give 1842, the
+% year the University was founded. The title band and the closing band lean
+% the same way, so the deck closes the way it opened. \NDStripeBand fills
+% the current line width for manual use.
+
+% Edge band: nine evenly-spaced stripes across an edge of the page.
+%   #1 = west corner, #2 = east corner (page anchors),
+%   #3 = signed band height, #4 = stripe angle.
+\newcommand{\ndtheme@edgestripes}[4]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \clip (current page.#1) rectangle ([yshift=#3]current page.#2);
+    \fill[NDPrimary] (current page.#1) rectangle ([yshift=#3]current page.#2);
+    \foreach \ndtheme@i in {0,...,8}{%
+      \coordinate (ndtheme@p) at
+        ($(current page.#1)!{(\ndtheme@i+0.5)/9}!(current page.#2)$);
+      \draw[NDAccent, line width=4.4pt]
+        ($(ndtheme@p)+(#4:-1.5)$) -- ($(ndtheme@p)+(#4:1.5)$);}%
+  \end{tikzpicture}}
+
+% Both bands lean the same way, at 42 degrees (the stripes rise to the
+% left), so the closing slide matches the title slide. The nostripes option
+% suppresses them.
+\newcommand{\NDTitleStripes}{%
+  \if@ndtheme@stripes\ndtheme@edgestripes{north west}{north east}{-0.5cm}{138}\fi}
+\newcommand{\NDBottomStripes}{%
+  \if@ndtheme@stripes\ndtheme@edgestripes{south west}{south east}{0.5cm}{138}\fi}
+
+% Inline band (nine stripes across the current line width) for manual use.
+\newcommand{\NDStripeBand}[1][0.5cm]{%
+  \noindent\begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\linewidth,#1);
+    \clip (0,0) rectangle (\linewidth,#1);
+    \fill[NDPrimary] (0,0) rectangle (\linewidth,#1);
+    \foreach \ndtheme@i in {0,...,8}{%
+      \coordinate (ndtheme@p) at ({(\ndtheme@i+0.5)/9*\linewidth},{0.5*#1});
+      \draw[NDAccent, line width=4pt]
+        ($(ndtheme@p)+(138:-1.2)$) -- ($(ndtheme@p)+(138:1.2)$);}%
+  \end{tikzpicture}}
+
+% Date is blank by default; override with \date{\today} or \date{...}.
+\date{}
+
+
+% ============================================================================
+% ITEM SPACING
+% ============================================================================
+% When enabled (the default), list items spread vertically to fill each
+% slide. Disable globally with the theme option ``nospreaditems'', or
+% toggle mid-document with \NDtightlists and \NDspreadlists.
+
+\let\ndtheme@olditem\item
+
+\newcommand{\NDspreadlists}{%
+  \renewcommand{\item}{\setlength{\itemsep}{\fill}\ndtheme@olditem}}
+\newcommand{\NDtightlists}{\let\item\ndtheme@olditem}
+
+\if@ndtheme@spreaditems
+  \NDspreadlists
+\fi
+
+% Ragged-right body text. The theme disables hyphenation, and justified,
+% unhyphenated text leaves large word gaps in narrow blocks.
+\AtBeginDocument{\RaggedRight}
+
+% Do not break lines at hyphens (for example "cross-sectional"), and make
+% breaking a word costly, so sentences on slides and inside blocks avoid
+% awkward mid-word or mid-hyphenate breaks.
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\tolerance=2000
+\emergencystretch=3em
+
+
+% ============================================================================
+% INLINE CODE
+% ============================================================================
+
+% \code{...} sets inline monospace for a function name, package, option, or
+% short snippet in running text. It is named for its meaning, not its font
+% (it is just \texttt), so every bit of inline code can be restyled in one
+% place. For a snippet with many special characters (_ \ { } # $ % &), use
+% \lstinline (from listings, already loaded) or a lstlisting block instead,
+% which need no escaping.
+\newcommand{\code}[1]{\texttt{#1}}
+
+% Legacy aliases kept so decks written against the older names keep
+% compiling; \code is preferred. \CCC is a centered code line.
+\let\CC\code
+\newcommand{\CCC}[1]{\centerline{\texttt{#1}}}
+
+
+% ============================================================================
+% CUSTOM ENVIRONMENTS
+% ============================================================================
+% Each environment is color-coded by type so students can distinguish
+% theorems from definitions from examples at a glance. Every block title is
+% a left-to-right gradient from the block's signature color into
+% NDBlockAccent (white by default), echoing the form of the frame-title
+% gradient; bodies use the NDBlockBody tint. Titles are flat (no shadow).
+%
+%   Theorem     ND Blue          Definition  ND Bright Blue
+%   Example     ND Green         Quote       ND Dark Sky Blue
+%   Proof       ND Black         Derivation  ND Dark Olive
+%   Fact        ND Light Olive   Warning     ND Maroon
+%   Weblink(s)  ND Dark Gold
+%
+% Every block gets a different NDPalette color, so the types read as
+% distinct. Each title fades from its signature color into NDBlockAccent
+% (white by default; the ``solidblocks'' option turns the fade off); the
+% title text sits at the dark left end. Dark Sky Blue and Light Olive are
+% light, so the Quote and Fact title text is navy rather than white (the
+% ndblock optional argument sets the title-text color). Bodies use NDBlockBody.
+%
+% Every environment can be used two ways, and both produce the same block:
+%
+%   \begin{Definition}{Term}{Body}\end{Definition}     % environment form
+%   \Definition{Term}{Body}                            % command form
+
+% The block title fades from the signature color into NDBlockAccent (white
+% by default). With the theme option ``solidblocks'' the title is a solid
+% signature color instead; this macro returns the right-hand gradient color.
+\if@ndtheme@blockfade
+  \newcommand{\ndtheme@blockright}[1]{NDBlockAccent}
+\else
+  \newcommand{\ndtheme@blockright}[1]{#1}
+\fi
+
+% Shared block: [#1]=title-text color (default white),
+% #2 = signature (left) color, #3 = title text.
+\newtcolorbox{ndblock}[3][white]{%
+  enhanced,
+  colback=NDBlockBody, colframe=NDBlockBody, coltext=black,
+  boxrule=0pt, arc=2pt, outer arc=2pt,
+  % Ragged-right bodies, like the rest of the theme: hyphenation is off, so
+  % justified text inside a narrow box would leave large word gaps.
+  before upper={\RaggedRight},
+  left=2mm, right=2mm, top=1.4mm, bottom=1.4mm,
+  coltitle=#1, fonttitle=\bfseries,
+  toptitle=0.7mm, bottomtitle=0.7mm, lefttitle=2mm,
+  title style={left color=#2, right color=\ndtheme@blockright{#2}},
+  title={#3}, width=\linewidth,
+}
+
+% --- Theorem (ND Blue) ---
+\DeclareDocumentEnvironment{Theorem}{mm}{%
+  \begin{ndblock}{NDBlue}{Theorem}\textit{#1}\\ \textit{#2}\end{ndblock}}{}
+
+% --- Definition (ND Bright Blue) ---
+\DeclareDocumentEnvironment{Definition}{mm}{%
+  \begin{ndblock}{NDBrightBlue}{Definition}\textit{#1}\\ #2\end{ndblock}}{}
+
+% --- Example (ND Green) ---
+\DeclareDocumentEnvironment{Example}{mm}{%
+  \begin{ndblock}{NDGreen}{Example}\textit{#1}\\ #2\end{ndblock}}{}
+
+% --- Quote (ND Dark Sky Blue is light, so navy title text) ---
+\DeclareDocumentEnvironment{Quote}{mmm}{%
+  \begin{ndblock}[NDPrimary]{NDDarkSkyBlue}{Quote}{\color{NDText}#1\par\bigskip #2\\ \textit{#3}}\end{ndblock}}{}
+
+% --- Proof (ND Black) ---
+\DeclareDocumentEnvironment{Proof}{mm}{%
+  \begin{ndblock}{NDBlack}{Proof}\textit{#1}#2\end{ndblock}}{}
+
+% --- Derivation (ND Dark Olive) ---
+\DeclareDocumentEnvironment{Derivation}{mmm}{%
+  \begin{ndblock}{NDDarkOlive}{Derivation}\textit{#1}\\ #2\\ #3\end{ndblock}}{}
+
+% --- Fact (ND Light Olive is light, so navy title text) ---
+\DeclareDocumentEnvironment{Fact}{mm}{%
+  \begin{ndblock}[NDPrimary]{NDLightOlive}{Fact: #1}#2\end{ndblock}}{}
+
+% --- Warning (ND Maroon, the palette's dark red). The first argument is a
+% bold lead-in, set apart from the explanation that follows it. ---
+\DeclareDocumentEnvironment{Warning}{mm}{%
+  \begin{ndblock}{NDMaroon}{Warning}\textbf{#1}\\ #2\end{ndblock}}{}
+
+% --- Single web link (ND Dark Gold) ---
+\newcommand{\Weblink}[2]{%
+  \begin{ndblock}{NDDarkGold}{Link}\href{#1}{--\,#2}\end{ndblock}}
+
+% --- Multiple web links ---
+%  \begin{Weblinks}
+%    \wlink{https://cran.r-project.org}{CRAN}
+%    \wlink{https://lavaan.ugent.be}{lavaan}
+%  \end{Weblinks}
+\DeclareDocumentEnvironment{Weblinks}{}{%
+  \begin{ndblock}{NDDarkGold}{Links}%
+}{%
+  \end{ndblock}}
+\newcommand{\wlink}[2]{\href{#1}{--\,#2}\\}
+
+
+% ============================================================================
+% TITLE PAGE AND FRONT MATTER
+% ============================================================================
+% Title-page logos, in order of preference:
+%
+% Semantic (recommended): a university image on the left and a lab, school,
+% or department image on the right. Set either or both in the preamble;
+% \NDTitlePage places whatever is set. The optional argument passes
+% graphics options through to \includegraphics (default widths shown):
+%
+%   \NDUniversityLogo{path/to/university_mark.png}              % width=4cm
+%   \NDLabLogo{path/to/lab_logo.jpg}                            % width=3.25cm
+%   \NDLabLogo[width=3.25cm, trim=0 -2.5cm 0 0]{lab_logo.jpg}   % full control
+%
+% Full control (any arrangement):
+%   \logo{%
+%     \includegraphics[width=4cm]{logo1.png}\hspace*{3.5cm}%
+%     \includegraphics[width=3cm, trim=0 -2.5cm 0 0]{logo2.jpg}\hspace*{1cm}%
+%   }
+%
+% Then call \NDTitlePage after \begin{document}. Logos appear only on the
+% title slide.
+
+\newcommand{\ndtheme@universitylogo}{}
+\newcommand{\ndtheme@lablogo}{}
+
+\newcommand{\NDUniversityLogo}[2][width=4cm]{%
+  \renewcommand{\ndtheme@universitylogo}{\includegraphics[#1]{#2}}}
+
+\newcommand{\NDLabLogo}[2][width=3.25cm]{%
+  \renewcommand{\ndtheme@lablogo}{\includegraphics[#1]{#2}}}
+
+% Width of the logo line on the title page (university logo at its left
+% edge, lab/school logo at its right edge) and the margin between the
+% line and the right edge of the slide. Beamer anchors the logo box at
+% the right, so the right margin is set by trailing space.
+\newcommand{\NDLogoLineWidth}{0.875\paperwidth}
+\newcommand{\NDLogoRightMargin}{0.75cm}
+
+% Install the semantic logos (if any were set) into beamer's \logo. Does
+% nothing when neither is set, so a manual \logo still works.
+\newcommand{\ndtheme@installlogos}{%
+  \ifx\ndtheme@universitylogo\@empty
+    \ifx\ndtheme@lablogo\@empty
+    \else
+      \logo{\hbox to \NDLogoLineWidth{\hfil\ndtheme@lablogo}%
+        \hspace*{\NDLogoRightMargin}}%
+    \fi
+  \else
+    \logo{\hbox to \NDLogoLineWidth{%
+      \ndtheme@universitylogo\hfil\ndtheme@lablogo}%
+      \hspace*{\NDLogoRightMargin}}%
+  \fi}
+
+\newcommand{\NDTitlePage}{%
+  \ndtheme@installlogos
+  % The title slide carries the stripe ribbon, not the header strip.
+  \begin{frame}[ndheader=none]%
+    \NDTitleStripes
+    \titlepage
+  \end{frame}%
+  \logo{}% Remove logos from all subsequent slides.
+}
+
+% A two-column table-of-contents frame. The optional argument sets the
+% frame title; the default suits any talk, and a course lecture can pass
+% its own:  \NDTOCFrame  or  \NDTOCFrame[Lesson Breakdown by Topic]
+\newcommand{\NDTOCFrame}[1][Outline]{%
+  \begin{frame}%
+    \frametitle{#1}%
+    \begin{footnotesize}%
+      \begin{multicols}{2}%
+        \tableofcontents
+      \end{multicols}%
+    \end{footnotesize}%
+  \end{frame}}
+
+
+% ============================================================================
+% CLOSING FRAME
+% ============================================================================
+% A closing slide that points people to where they can find you and the
+% materials. Everything is optional; set only what you want in the preamble,
+% then call \NDClosingFrame as the last frame:
+%
+%   \NDsetwebpage{https://you.example.edu}   % personal page
+%   \NDsetlab{https://your.lab.example.edu}  % lab / group site
+%   \NDsetgithub{yourhandle}                 % shown as github.com/yourhandle
+%   \NDsetqr{https://.../slides}             % QR generated from this URL
+%   % or \NDsetqrimage{qr.pdf}               % use an existing QR image
+%   \NDsetqrcaption{Slides and code}         % optional line under the QR
+%   ...
+%   \NDClosingFrame              % no frame title
+%   \NDClosingFrame[Get in Touch]% optional frame title of your choosing
+%
+% The frame lists the author and institute (from \author and \institute)
+% and whichever links are set, with the QR at the right. It imposes no
+% wording of its own (no "Thank you", no caption unless you set one).
+
+\newcommand{\nd@webpage}{}
+\newcommand{\nd@lab}{}
+\newcommand{\nd@github}{}
+\newcommand{\nd@qrurl}{}
+\newcommand{\nd@qrimage}{}
+\newcommand{\nd@qrcaption}{}
+\newcommand{\NDsetwebpage}[1]{\renewcommand{\nd@webpage}{#1}}
+\newcommand{\NDsetlab}[1]{\renewcommand{\nd@lab}{#1}}
+\newcommand{\NDsetgithub}[1]{\renewcommand{\nd@github}{#1}}
+\newcommand{\NDsetqr}[1]{\renewcommand{\nd@qrurl}{#1}}
+\newcommand{\NDsetqrimage}[1]{\renewcommand{\nd@qrimage}{#1}}
+\newcommand{\NDsetqrcaption}[1]{\renewcommand{\nd@qrcaption}{#1}}
+
+% One labeled contact line, printed only when its value is set.
+\newcommand{\ndtheme@contact}[2]{% #1 = label, #2 = macro
+  \ifx#2\@empty\else
+    {\usebeamercolor[fg]{itemize item}\rule{0.55ex}{0.55ex}}\hskip.6em #1\par\smallskip
+  \fi}
+
+% The closing frame keeps the deck's header strip, so it reads as part of
+% the presentation rather than an appendix.
+\newcommand{\NDClosingFrame}[1][]{%
+  \begin{frame}%
+    \if\relax\detokenize{#1}\relax\else\frametitle{#1}\fi
+    \vfill
+    \begin{columns}[T]%
+      \begin{column}{0.62\textwidth}%
+        {\large\insertauthor}\par\medskip
+        {\insertinstitute}\par\bigskip
+        \ndtheme@contact{\href{\nd@webpage}{\nd@webpage}}{\nd@webpage}%
+        \ndtheme@contact{\href{\nd@lab}{\nd@lab}}{\nd@lab}%
+        \ndtheme@contact{\href{https://github.com/\nd@github}{github.com/\nd@github}}{\nd@github}%
+      \end{column}%
+      \begin{column}{0.34\textwidth}%
+        \centering
+        \ifx\nd@qrimage\@empty
+          \ifx\nd@qrurl\@empty\else \qrcode[height=2.6cm]{\nd@qrurl}\fi
+        \else
+          \includegraphics[height=2.6cm]{\nd@qrimage}%
+        \fi
+        \ifx\nd@qrcaption\@empty\else\par\smallskip{\footnotesize\nd@qrcaption}\fi
+      \end{column}%
+    \end{columns}%
+    \vfill
+    \NDBottomStripes
+  \end{frame}}
+
+
+\mode<all>
+
+\endinput
